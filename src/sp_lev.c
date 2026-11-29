@@ -75,6 +75,8 @@ static int get_table_region(lua_State *, const char *, lua_Integer *,
                         lua_Integer *, lua_Integer *, lua_Integer *, boolean);
 static void set_wallprop_in_selection(lua_State *, int);
 static int floodfillchk_match_under(coordxy, coordxy);
+static void replace_terrain(struct selectionvar *, xint16, xint16, schar, int,
+                            struct mapfragment *);
 static void l_push_mkroom_table(lua_State *, struct mkroom *);
 static int get_table_align(lua_State *);
 static int get_table_monclass(lua_State *);
@@ -5225,6 +5227,37 @@ lspo_terrain(lua_State *L)
 }
 
 /*
+ * Set the terrain of every selected square that matches the map fragment mf
+ * or, if mf is NULL, the terrain type fromter; set_levltyp_lit() decides
+ * whether a square may be changed and keeps the level counters up to date.
+ */
+static void
+replace_terrain(struct selectionvar *sel, xint16 fromter, xint16 toter,
+                schar tolit, int chance, struct mapfragment *mf)
+{
+    NhRect rect = cg.zeroNhRect;
+    coordxy x, y;
+
+    selection_getbounds(sel, &rect);
+
+    for (x = max(1, rect.lx); x <= rect.hx; x++) {
+        for (y = rect.ly; y <= rect.hy; y++) {
+            if (!selection_getpoint(x, y, sel)) {
+                continue;
+            }
+            if (mf) {
+                if (mapfrag_match(mf, x, y) && (rn2(100)) < chance) {
+                    (void) set_levltyp_lit(x, y, toter, tolit);
+                }
+            } else if (((fromter == MATCH_WALL && IS_STWALL(levl[x][y].typ))
+                        || levl[x][y].typ == fromter) && rn2(100) < chance) {
+                (void) set_levltyp_lit(x, y, toter, tolit);
+            }
+        }
+    }
+}
+
+/*
  * replace_terrain({ x1=NN,y1=NN, x2=NN,y2=NN, fromterrain=MAPCHAR,
  *                   toterrain=MAPCHAR, lit=N, chance=NN });
  * replace_terrain({ region={x1,y1, x2,y2}, fromterrain=MAPCHAR,
@@ -5241,11 +5274,9 @@ lspo_replace_terrain(lua_State *L)
     struct mapfragment *mf = NULL;
     struct selectionvar *sel = NULL;
     boolean freesel = FALSE;
-    coordxy x, y;
     lua_Integer x1, y1, x2, y2;
     int chance;
     int tolit;
-    NhRect rect = cg.zeroNhRect;
 
     create_des_coder();
 
@@ -5298,6 +5329,7 @@ lspo_replace_terrain(lua_State *L)
             (void) selection_clear(sel, 1);
         } else {
             coordxy rx1, ry1, rx2, ry2;
+            coordxy x, y;
             rx1 = x1, ry1 = y1, rx2 = x2, ry2 = y2;
             get_location(&rx1, &ry1, ANY_LOC, gc.coder->croom);
             get_location(&rx2, &ry2, ANY_LOC, gc.coder->croom);
@@ -5309,24 +5341,7 @@ lspo_replace_terrain(lua_State *L)
         }
     }
 
-    selection_getbounds(sel, &rect);
-
-    for (x = max(1, rect.lx); x <= rect.hx; x++) {
-        for (y = rect.ly; y <= rect.hy; y++) {
-            if (selection_getpoint(x, y,sel)) {
-                if (mf) {
-                    if (mapfrag_match(mf, x, y) && (rn2(100)) < chance) {
-                        (void) set_levltyp_lit(x, y, totyp, tolit);
-                    }
-                } else {
-                    if (((fromtyp == MATCH_WALL && IS_STWALL(levl[x][y].typ)) ||
-                         levl[x][y].typ == fromtyp) && rn2(100) < chance) {
-                        (void) set_levltyp_lit(x, y, totyp, tolit);
-                    }
-                }
-            }
-        }
-    }
+    replace_terrain(sel, fromtyp, totyp, tolit, chance, mf);
 
     if (freesel) {
         selection_free(sel, TRUE);
