@@ -35,6 +35,30 @@ jobs:
     - name: make check
       run: make check
 
+  golden:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v3
+
+    - name: install lua
+      run: sudo apt-get install lua5.4 liblua5.4-dev
+
+    - name: configure
+      env:
+        CFLAGS: '-O2 -Wall -Wextra -fno-common -Werror=format -Werror=return-type -Werror=uninitialized -Werror=implicit-function-declaration -Werror=unused-variable -Wno-format-overflow'
+        LFLAGS: '-fno-common'
+      run: "./configure --with-owner=`id -un` --with-group=`id -gn` --enable-wizmode=`id -un` --enable-dummy-graphics --enable-lisp-graphics --enable-curses-graphics --disable-x11-graphics --enable-tty-graphics"
+
+    - name: make
+      run: make all
+
+    - name: make dlb
+      run: make dlb
+
+    - name: golden level dumps
+      run: sh tests/levels/run_golden.sh
+
   macos:
     runs-on: macos-latest
 
