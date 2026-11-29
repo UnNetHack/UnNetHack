@@ -24,6 +24,34 @@
 extern struct window_procs dummy_procs;
 #endif
 
+/*
+ * Names the room that owns a subroom, so the dump shows where it belongs.
+ * A subroom can itself be the parent of a nested one.
+ */
+static void
+dump_subroom_parent(char *buf, size_t bufsz, struct mkroom *sroom)
+{
+    int i, j;
+
+    for (i = 0; i < nroom; i++) {
+        for (j = 0; j < rooms[i].nsubrooms; j++) {
+            if (rooms[i].sbrooms[j] == sroom) {
+                Snprintf(buf, bufsz, "room/%d", i);
+                return;
+            }
+        }
+    }
+    for (i = 0; i < nsubroom; i++) {
+        for (j = 0; j < subrooms[i].nsubrooms; j++) {
+            if (subrooms[i].sbrooms[j] == sroom) {
+                Snprintf(buf, bufsz, "subroom/%d", i);
+                return;
+            }
+        }
+    }
+    Snprintf(buf, bufsz, "none");
+}
+
 static void
 dump_level_print(FILE *out, const char *name, unsigned seed)
 {
@@ -73,6 +101,15 @@ dump_level_print(FILE *out, const char *name, unsigned seed)
 
         fprintf(out, "room %d %d %d %d %d type=%d doors=%d\n",
                 i, r->lx, r->ly, r->hx, r->hy, r->rtype, r->doorct);
+    }
+
+    for (i = 0; i < nsubroom; i++) {
+        struct mkroom *r = &subrooms[i];
+        char parent[BUFSZ];
+
+        dump_subroom_parent(parent, sizeof parent, r);
+        fprintf(out, "subroom %d parent=%s %d %d %d %d type=%d doors=%d\n",
+                i, parent, r->lx, r->ly, r->hx, r->hy, r->rtype, r->doorct);
     }
 
     for (i = 0; i < doorindex; i++) {

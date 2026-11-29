@@ -26,6 +26,14 @@ row 18 001RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
 row 19 00522222222222222222222222222222222222222222222222222222222222222222222222222226
 row 20 00000000000000000000000000000000000000000000000000000000000000000000000000000000
 room 0 3 2 78 18 type=0 doors=8
+subroom 0 parent=room/0 13 6 17 7 type=0 doors=1
+subroom 1 parent=room/0 29 6 34 8 type=32 doors=1
+subroom 2 parent=room/0 47 4 49 6 type=28 doors=1
+subroom 3 parent=room/0 62 8 63 9 type=33 doors=1
+subroom 4 parent=room/0 19 14 21 15 type=20 doors=1
+subroom 5 parent=room/0 33 15 35 16 type=24 doors=1
+subroom 6 parent=room/0 51 13 52 15 type=31 doors=1
+subroom 7 parent=room/0 68 15 71 16 type=30 doors=1
 door 17 5 mask=4 horizontal=1
 door 28 6 mask=4 horizontal=0
 door 48 7 mask=4 horizontal=1

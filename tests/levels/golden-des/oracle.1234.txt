@@ -31,6 +31,7 @@ room 2 53 12 58 17 type=0 doors=2
 room 3 15 8 24 13 type=0 doors=3
 room 4 69 11 77 15 type=0 doors=4
 room 5 3 12 6 15 type=0 doors=2
+subroom 0 parent=room/0 39 10 41 12 type=9 doors=1
 door 46 8 mask=4 horizontal=0
 door 40 9 mask=0 horizontal=1
 door 54 3 mask=0 horizontal=0

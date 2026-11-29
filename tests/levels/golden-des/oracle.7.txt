@@ -30,6 +30,7 @@ room 1 5 2 16 5 type=0 doors=5
 room 2 61 9 66 11 type=0 doors=3
 room 3 11 12 19 17 type=0 doors=4
 room 4 26 3 28 5 type=0 doors=1
+subroom 0 parent=room/0 39 10 41 12 type=9 doors=1
 door 37 6 mask=4 horizontal=1
 door 40 13 mask=0 horizontal=1
 door 12 6 mask=0 horizontal=1

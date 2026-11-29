@@ -30,6 +30,18 @@ room 1 63 2 66 3 type=0 doors=2
 room 2 70 16 76 18 type=0 doors=6
 room 3 9 2 18 5 type=0 doors=2
 room 4 3 11 10 15 type=0 doors=2
+subroom 0 parent=room/0 28 6 30 9 type=20 doors=1
+subroom 1 parent=room/0 28 13 30 16 type=28 doors=1
+subroom 2 parent=room/0 32 6 34 9 type=0 doors=1
+subroom 3 parent=room/0 32 13 34 16 type=0 doors=1
+subroom 4 parent=room/0 36 6 37 8 type=25 doors=1
+subroom 5 parent=room/0 48 6 50 8 type=33 doors=1
+subroom 6 parent=room/0 36 14 37 16 type=0 doors=1
+subroom 7 parent=room/0 45 6 46 8 type=0 doors=1
+subroom 8 parent=room/0 41 13 44 16 type=10 doors=1
+subroom 9 parent=room/0 48 14 49 16 type=0 doors=1
+subroom 10 parent=room/0 52 6 54 8 type=0 doors=1
+subroom 11 parent=room/0 51 14 54 16 type=0 doors=1
 door 30 10 mask=4 horizontal=1
 door 28 12 mask=4 horizontal=1
 door 33 10 mask=4 horizontal=1
