@@ -207,6 +207,7 @@ miniwalk(coordxy x, coordxy y)
 void
 makeroguerooms(void) {
     int x, y;
+    coordxy sx, sy;
     /* Rogue levels are structured 3 by 3, with each section containing
      * a room or an intersection.  The minimum width is 2 each way.
      * One difference between these and "real" Rogue levels: real Rogue
@@ -251,7 +252,12 @@ makeroguerooms(void) {
             here.doortable = 0;
         }
     }
-    miniwalk(rn2(3), rn2(3));
+    /* Argument evaluation order is unspecified, so gcc and clang draw
+       these two values in opposite order; sequence them to keep the
+       maze identical on every compiler. */
+    sx = rn2(3);
+    sy = rn2(3);
+    miniwalk(sx, sy);
     nroom = 0;
     for (y=0; y<3; y++) {
         for (x=0; x<3; x++) {
