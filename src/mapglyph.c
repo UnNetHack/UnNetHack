@@ -443,16 +443,20 @@ encglyph(int glyph)
 }
 
 char *
-decode_mixed(char *buf, const char *str)
+decode_mixed(char *buf, size_t bufsz, const char *str)
 {
     static const char hex[] = "00112233445566778899aAbBcCdDeEfF";
     char *put = buf;
 
+    if (bufsz == 0) {
+        return buf;
+    }
     if (!str) {
-        return strcpy(buf, "");
+        *buf = '\0';
+        return buf;
     }
 
-    while (*str) {
+    while (*str && (size_t) (put - buf) < (bufsz - 1)) {
         if (*str == '\\') {
             glyph_t ch = 0;
             int rndchk, dcount, gv, oc = 0;
@@ -556,7 +560,7 @@ genl_putmixed(winid window, int attr, const char *str)
     char buf[BUFSZ];
 
     /* now send it to the normal putstr */
-    putstr(window, attr, decode_mixed(buf, str));
+    putstr(window, attr, decode_mixed(buf, sizeof buf, str));
 }
 
 /*mapglyph.c*/
