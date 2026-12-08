@@ -416,20 +416,22 @@ tty_yn_function(const char *query, const char *resp, char def)
         char *rb, respbuf[QBUFSZ];
 
         allow_num = (index(resp, '#') != 0);
-        Strcpy(respbuf, resp);
+        Snprintf(respbuf, sizeof respbuf, "%s", resp);
         /* any acceptable responses that follow <esc> aren't displayed */
         if ((rb = index(respbuf, '\033')) != 0) {
             *rb = '\0';
         }
-        (void) strncpy(prompt, query, QBUFSZ-1);
-        prompt[QBUFSZ-1] = '\0';
-        Sprintf(eos(prompt), " [%s]", respbuf);
+        /* query plus the bracketed responses and the default can exceed
+           prompt[BUFSZ]; keep the query at QBUFSZ and bound the result */
         if (def) {
-            Sprintf(eos(prompt), " (%c)", def);
+            Snprintf(prompt, sizeof prompt, "%.*s [%s] (%c) ",
+                     QBUFSZ - 1, query, respbuf, def);
+        } else {
+            Snprintf(prompt, sizeof prompt, "%.*s [%s] ",
+                     QBUFSZ - 1, query, respbuf);
         }
         /* not pline("%s ", prompt);
            trailing space is wanted here in case of reprompt */
-        Strcat(prompt, " ");
         pline("%s", prompt);
     } else {
         pline("%s ", query);
