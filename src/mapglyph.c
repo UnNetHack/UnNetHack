@@ -120,6 +120,12 @@ mapglyph(int glyph, glyph_t *ochar, int *ocolor, unsigned int *ospecial, coordxy
         glyph = glyph_at(x, y);
     }
 
+    /* Map anything out of range to a valid glyph.
+       (NO_GLYPH is MAX_GLYPH, which is itself out of range.) */
+    if (glyph >= MAX_GLYPH) {
+        glyph = GLYPH_UNEXPLORED;
+    }
+
     /*
      *  Map the glyph back to a character and color.
      *
@@ -472,6 +478,13 @@ decode_mixed(char *buf, const char *str)
                         } else {
                             break;
                         }
+                    }
+                    /* If the glyph is outside the valid range, treat
+                       the sequence as ordinary text, the same as a
+                       wrong key. */
+                    if (gv < 0 || gv >= MAX_GLYPH) {
+                        str = save_str;
+                        break;
                     }
                     mapglyph(gv, &ch, &oc, &os, 0, 0, 0);
                     *put++ = ch;
