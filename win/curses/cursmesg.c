@@ -32,6 +32,7 @@ static void unscroll_window(winid wid);
 static void directional_scroll(winid wid, int nlines);
 static void mesg_add_line(char *mline);
 static nhprev_mesg *get_msg_line(boolean reverse, int mindex);
+static void set_toplines(const char *str);
 
 static int turn_lines = 1;
 static int mx = 0;
@@ -41,10 +42,16 @@ static nhprev_mesg *last_mesg = NULL;
 static int max_messages;
 static int num_messages = 0;
 
-
+/* Copy str into the global top line buffer, truncating to fit.
+   toplines[] is directly followed by tc_gbl_data in decl.c. */
+static void
+set_toplines(const char *str)
+{
+    (void) strncpy(toplines, str, TBUFSZ - 1);
+    toplines[TBUFSZ - 1] = '\0';
+}
 
 /* Write a string to the message window.  Attributes set by calling function. */
-
 void
 curses_message_win_puts(const char *message, boolean recursed)
 {
@@ -82,14 +89,14 @@ curses_message_win_puts(const char *message, boolean recursed)
             scroll_window(MESSAGE_WIN);
             mx = width;
             my--;
-            strcpy(toplines, message);
+            set_toplines(message);
         }
 
         return;
     }
 
     if (!recursed) {
-        strcpy(toplines, message);
+        set_toplines(message);
         mesg_add_line((char *) message);
     }
 
@@ -565,7 +572,7 @@ curses_message_win_getline(const char *prompt, char *answer, int buffer)
         case '\n':
             (void) strncpy(answer, p_answer, buffer);
             answer[buffer - 1] = '\0';
-            Strcpy(toplines, tmpbuf);
+            set_toplines(tmpbuf);
             mesg_add_line(tmpbuf);
 #if 1
             /* position at end of current line so next message will be
@@ -605,6 +612,11 @@ curses_message_win_getline(const char *prompt, char *answer, int buffer)
             }
             break;
         default:
+            /* match tty getline: printable input only, so control bytes
+               and KEY_xxx codes do not end up in the answer or toplines */
+            if (ch < ' ' || ch > 0xff) {
+                break;
+            }
             p_answer[len++] = ch;
             if (len >= buffer) {
                 len = buffer-1;
