@@ -55,8 +55,16 @@ hooked_tty_getlin(const char *query, char *bufp, getlin_hook_proc hook)
     *obufp = 0;
     for (;;) {
         (void) fflush(stdout);
-        Sprintf(toplines, "%s ", query);
-        Strcat(toplines, obufp);
+        /* query can be up to QBUFSZ and obufp up to BUFSZ (a caller can
+           pass a longer query than QBUFSZ), so combined they can exceed
+           toplines[TBUFSZ], which is directly followed by tc_gbl_data.
+           Assemble the prompt in a buffer large enough for both maxima,
+           truncate it, and copy it over; Strcpy is safe after that. */
+        char promptbuf[QBUFSZ + BUFSZ];
+        Snprintf(promptbuf, sizeof promptbuf, "%s %s", query, obufp);
+        promptbuf[TBUFSZ - 1] = '\0';
+        Strcpy(toplines, promptbuf);
+
         if ((c = Getchar()) == EOF) {
 #ifndef NEWAUTOCOMP
             *bufp = 0;
