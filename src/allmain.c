@@ -707,7 +707,7 @@ moveloop_core(void)
         do_vicinity_map();
 
 #ifdef WIZARD
-    if (iflags.sanity_check || iflags.debug_fuzzer) {
+    if ((iflags.sanity_check && wizard) || iflags.debug_fuzzer) {
         sanity_check();
     }
 #endif
