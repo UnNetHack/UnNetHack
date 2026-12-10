@@ -73,21 +73,32 @@ static nhmenu *nhmenus = NULL;  /* NetHack menu array */
 /* Get a line of text from the player, such as asking for a character name or a wish */
 
 void
+
 curses_line_input_dialog(const char *prompt, char *answer, int buffer)
 {
     int map_height, map_width, maxwidth, remaining_buf, winx, winy, count;
     WINDOW *askwin, *bwin;
-    char input[buffer];
     char *tmpstr;
-    int prompt_width = strlen(prompt) + buffer + 1;
+    int prompt_width;
     int prompt_height = 1;
     int height = prompt_height;
+    char input[BUFSZ] = { 0 };
 
+    /* if messages were being suppressed for the remainder of the turn,
+       re-activate them now that input is being requested */
+    curses_got_input();
+
+    if (buffer > (int) sizeof input) {
+        buffer = (int) sizeof input;
+    }
+    /* +1: space between prompt and answer; buffer already accounts for \0 */
+    prompt_width = (int) strlen(prompt) + 1 + buffer;
     maxwidth = term_cols - 2;
 
     if (iflags.window_inited) {
         if (!iflags.wc_popup_dialog) {
-            return curses_message_win_getline(prompt, answer, buffer);
+            curses_message_win_getline(prompt, answer, buffer);
+            return;
         }
         curses_get_window_size(MAP_WIN, &map_height, &map_width);
         if ((prompt_width + 2) > map_width) {
@@ -110,17 +121,12 @@ curses_line_input_dialog(const char *prompt, char *answer, int buffer)
         free(tmpstr);
     }
 
-    if (iflags.window_inited) {
-        bwin = curses_create_window(prompt_width, height, UP);
-        wrefresh(bwin);
-        getbegyx(bwin, winy, winx);
-        askwin = newwin(height, prompt_width, winy + 1, winx + 1);
-    } else {
-        bwin = curses_create_window(prompt_width, height, CENTER);
-        wrefresh(bwin);
-        getbegyx(bwin, winy, winx);
-        askwin = newwin(height, prompt_width, winy + 1, winx + 1);
-    }
+    bwin = curses_create_window(prompt_width, height,
+                                iflags.window_inited ? UP : CENTER);
+    wrefresh(bwin);
+    getbegyx(bwin, winy, winx);
+    askwin = newwin(height, prompt_width, winy + 1, winx + 1);
+
     for (count = 0; count < prompt_height; count++) {
         tmpstr = curses_break_str(prompt, maxwidth, count + 1);
         if (count == (prompt_height - 1)) { /* Last line */
