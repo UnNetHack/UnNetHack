@@ -1410,38 +1410,43 @@ populate_maze(void)
     }
 }
 
+/* room for a prototype name, level/choice digits and an extension */
+#define PROTOFILESZ 32
+
 void
 makemaz(const char *s)
 {
     int x, y;
-    char protofile[20];
+    char protofile[PROTOFILESZ];
     s_level *sp = Is_special(&u.uz);
     coord mm;
 
     if (*s) {
         if (sp && sp->rndlevs) {
-            Sprintf(protofile, "%s-%d", s, rnd((int) sp->rndlevs));
+            Snprintf(protofile, sizeof protofile, "%s-%d", s,
+                     rnd((int) sp->rndlevs));
         } else {
-            Strcpy(protofile, s);
+            Snprintf(protofile, sizeof protofile, "%s", s);
         }
     } else if (*(dungeons[u.uz.dnum].proto)) {
         if (dunlevs_in_dungeon(&u.uz) > 1) {
             if (sp && sp->rndlevs) {
-                Sprintf(protofile, "%s%d-%d", dungeons[u.uz.dnum].proto,
-                        dunlev(&u.uz),
-                        rnd((int) sp->rndlevs));
+                Snprintf(protofile, sizeof protofile, "%s%d-%d",
+                         dungeons[u.uz.dnum].proto, dunlev(&u.uz),
+                         rnd((int) sp->rndlevs));
             } else {
-                Sprintf(protofile, "%s%d", dungeons[u.uz.dnum].proto,
-                         dunlev(&u.uz));
+                Snprintf(protofile, sizeof protofile, "%s%d",
+                         dungeons[u.uz.dnum].proto, dunlev(&u.uz));
             }
         } else if (sp && sp->rndlevs) {
-            Sprintf(protofile, "%s-%d", dungeons[u.uz.dnum].proto,
-                    rnd((int) sp->rndlevs));
+            Snprintf(protofile, sizeof protofile, "%s-%d",
+                     dungeons[u.uz.dnum].proto, rnd((int) sp->rndlevs));
         } else {
-            Strcpy(protofile, dungeons[u.uz.dnum].proto);
+            Snprintf(protofile, sizeof protofile, "%s",
+                     dungeons[u.uz.dnum].proto);
         }
     } else {
-        Strcpy(protofile, "");
+        protofile[0] = '\0';
     }
 
 #ifdef WIZARD
@@ -1457,7 +1462,9 @@ makemaz(const char *s)
                     int pick = atoi(ep + len);
                     /* use choice only if valid */
                     if (pick > 0 && pick <= (int) sp->rndlevs) {
-                        Sprintf(protofile + len, "%d", pick);
+                        Snprintf(protofile + len,
+                                 sizeof protofile - (size_t) len,
+                                 "%d", pick);
                     }
                     break;
                 } else {
@@ -1472,12 +1479,13 @@ makemaz(const char *s)
 #endif
 
     if (*protofile) {
-        char lua_protofile[20];
-        Strcpy(lua_protofile, protofile);
-        Strcat(lua_protofile, LUA_EXT);
+        char lua_protofile[PROTOFILESZ];
+        Snprintf(lua_protofile, sizeof lua_protofile, "%s%s",
+                 protofile, LUA_EXT);
 
         check_ransacked(protofile);
-        Strcat(protofile, LEV_EXT);
+        Snprintf(protofile + strlen(protofile),
+                 sizeof protofile - strlen(protofile), "%s", LEV_EXT);
         gi.in_mk_themerooms = FALSE;
 
         if (dlb_fexists(NH_DATAAREA, lua_protofile)) {
