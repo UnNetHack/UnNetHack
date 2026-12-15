@@ -1021,6 +1021,9 @@ query_objlist(
                 will_feel_cockatrice(curr, FALSE)) {
                 destroy_nhwindow(win); /* stop the menu and revert */
                 (void) look_here(0, FALSE);
+#ifdef SORTLOOT
+                free(oarray);
+#endif
                 return 0;
             }
             if ((!(qflags & INVORDER_SORT) || curr->oclass == *pack)

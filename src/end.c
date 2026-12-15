@@ -1322,6 +1322,9 @@ nextclass:
                         putstr(tmpwin, 0, doname(obj));
                     }
                 }
+#ifdef SORTLOOT
+                free(oarray);
+#endif
                 dump_list_end();
                 dump("", "");
                 if (want_disp) {
